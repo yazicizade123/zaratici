@@ -2,106 +2,287 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title></title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarayıcı Oyunları Koleksiyonu</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root{
-      --bg:#071025; --card:#0b1220; --accent:#f97316; --muted:rgba(255,255,255,0.65);
+    /* Tailwind Configuration (Inter yazı tipi varsayılan) */
+    :root {
+      --primary-color: #f97316; /* Tailwind Orange-500 */
+      --background-color: #071025; /* Koyu Mavi/Siyah */
+      --card-bg: #fff;
+      --card-color: #000;
+      --wheel-font: 'Inter', sans-serif;
     }
-    *{box-sizing:border-box}
-    body{min-height:100vh;display:flex;align-items:center;justify-content:center;margin:0;font-family:Inter,Segoe UI,Arial;background:linear-gradient(135deg,#071025 0%,#0b2540 100%);color:#eef2ff}
-    .container{width:min(840px,96vw);padding:26px;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));box-shadow:0 12px 40px rgba(2,6,23,0.6);text-align:center}
-    h1{margin:0;font-size:20px}
-    .note{color:var(--muted);font-size:13px;margin-top:6px}
 
-    .board{display:flex;gap:22px;align-items:center;justify-content:center;margin:20px 0}
-    .die{width:150px;height:150px;border-radius:14px;background:linear-gradient(180deg,#ffffff 0%,#e9eef6 100%);box-shadow:0 10px 22px rgba(2,6,23,0.45), inset 0 -6px 14px rgba(0,0,0,0.06);display:grid;place-items:center;position:relative;transition:transform 380ms cubic-bezier(.2,.9,.3,1);}
-    @media (max-width:480px){ .die{width:110px;height:110px} }
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    
+    /* --- ZAR STİLLERİ (Orijinalden adapte edilmiştir) --- */
+    .die {
+      width: 80px;
+      height: 80px;
+      border-radius: 12px;
+      background: var(--card-bg);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+      display: grid;
+      place-items: center;
+      position: relative;
+      transition: transform 150ms cubic-bezier(.2,.9,.3,1); /* Kısaltıldı */
+    }
+    .pips {
+      width: 70%;
+      height: 70%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 3px;
+    }
+    .pip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pip::before {
+      content: "";
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--background-color);
+      opacity: 0;
+      transform: scale(.6);
+      transition: all 150ms ease;
+    }
+    
+    /* Zar Yüzü Konfigürasyonları */
+    .die.face-1 .pip.center::before {opacity: 1; transform: scale(1);}
+    .die.face-2 .pip.top-left::before, .die.face-2 .pip.bottom-right::before {opacity: 1; transform: scale(1);}
+    .die.face-3 .pip.top-left::before, .die.face-3 .pip.center::before, .die.face-3 .pip.bottom-right::before {opacity: 1; transform: scale(1);}
+    .die.face-4 .pip.top-left::before, .die.face-4 .pip.top-right::before, .die.face-4 .pip.bottom-left::before, .die.face-4 .pip.bottom-right::before {opacity: 1; transform: scale(1);}
+    .die.face-5 .pip.top-left::before, .die.face-5 .pip.top-right::before, .die.face-5 .pip.center::before, .die.face-5 .pip.bottom-left::before, .die.face-5 .pip.bottom-right::before {opacity: 1; transform: scale(1);}
+    .die.face-6 .pip.top-left::before, .die.face-6 .pip.center-left::before, .die.face-6 .pip.bottom-left::before, .die.face-6 .pip.top-right::before, .die.face-6 .pip.center-right::before, .die.face-6 .pip.bottom-right::before {opacity: 1; transform: scale(1);}
 
-    .pips{width:80%;height:80%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:6px}
-    .pip{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
-    .pip::before{content:"";display:block;width:22px;height:22px;border-radius:50%;background:#071025;box-shadow:0 1px 0 rgba(255,255,255,0.06) inset;opacity:0;transform:scale(.6);transition:all 180ms ease}
-
-    /* Face mappings */
-    .die.face-1 .pip.center::before{opacity:1;transform:scale(1)}
-
-    .die.face-2 .pip.top-left::before,.die.face-2 .pip.bottom-right::before{opacity:1;transform:scale(1)}
-
-    .die.face-3 .pip.top-left::before,.die.face-3 .pip.center::before,.die.face-3 .pip.bottom-right::before{opacity:1;transform:scale(1)}
-
-    .die.face-4 .pip.top-left::before,.die.face-4 .pip.top-right::before,.die.face-4 .pip.bottom-left::before,.die.face-4 .pip.bottom-right::before{opacity:1;transform:scale(1)}
-
-    .die.face-5 .pip.top-left::before,.die.face-5 .pip.top-right::before,.die.face-5 .pip.center::before,.die.face-5 .pip.bottom-left::before,.die.face-5 .pip.bottom-right::before{opacity:1;transform:scale(1)}
-
-    .die.face-6 .pip.top-left::before,.die.face-6 .pip.center-left::before,.die.face-6 .pip.bottom-left::before,.die.face-6 .pip.top-right::before,.die.face-6 .pip.center-right::before,.die.face-6 .pip.bottom-right::before{opacity:1;transform:scale(1)}
-
-    /* Rolling animation */
     @keyframes roll {
       0%{transform:translateY(0) rotate(0)}
-      25%{transform:translateY(-8px) rotate(90deg)}
+      25%{transform:translateY(-6px) rotate(90deg)}
       50%{transform:translateY(0) rotate(180deg)}
-      75%{transform:translateY(-6px) rotate(270deg)}
+      75%{transform:translateY(-4px) rotate(270deg)}
       100%{transform:translateY(0) rotate(360deg)}
     }
-    .rolling{animation:roll var(--dur,400ms) cubic-bezier(.2,.8,.2,1);box-shadow:0 22px 48px rgba(2,6,23,0.55)}
+    .rolling{animation:roll var(--dur,300ms) cubic-bezier(.2,.8,.2,1)}
 
-    /* Controls */
-    .controls{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;margin-top:6px}
-    button#rollBtn{background:linear-gradient(180deg,var(--accent),#ef6b00);color:white;border:none;padding:20px;border-radius:10px;font-weight:600;cursor:pointer;box-shadow:0 8px 20px rgba(249,115,22,0.18);font-size:24px;width:calc(150px*2 + 22px);}
-    @media (max-width:480px){button#rollBtn{width:calc(110px*2 + 22px);font-size:20px;padding:16px}}
-    button#rollBtn:disabled{opacity:0.6;cursor:default}
-    #result{color:var(--muted);font-size:15px}
-    small{display:block;margin-top:10px;color:var(--muted)}
+    /* Mobil cihazlarda zar boyutunu küçült */
+    @media (max-width: 640px) {
+      .die {
+        width: 65px;
+        height: 65px;
+      }
+      .pip::before {
+        width: 12px;
+        height: 12px;
+      }
+    }
 
-    .die:focus{outline:3px solid rgba(249,115,22,0.12);transform:translateY(-4px)}
+    /* --- COIN STYLES (Yazı-Tura) --- */
+    .coin-flipper {
+      perspective: 1000px;
+      margin: 40px auto;
+    }
+    .coin {
+      width: 150px;
+      height: 150px;
+      margin: 0 auto;
+      transform-style: preserve-3d;
+      transition: transform 3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+      position: relative;
+    }
+    .coin-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: bold;
+      backface-visibility: hidden;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3), inset 0 0 10px rgba(255, 255, 255, 0.5);
+      border: 6px solid gold;
+      color: #333;
+    }
+    .heads {
+      background-color: #fce38a; /* Yazı (Heads) */
+      transform: rotateY(0deg);
+    }
+    .tails {
+      background-color: #f7a233; /* Tura (Tails) */
+      transform: rotateY(180deg);
+    }
+    
+    /* Coin Flip Animations */
+    @keyframes flip-heads {
+      0% { transform: rotateY(0) rotateX(0); }
+      100% { transform: rotateY(3600deg) rotateX(720deg); }
+    }
+    @keyframes flip-tails {
+      0% { transform: rotateY(0) rotateX(0); }
+      100% { transform: rotateY(3780deg) rotateX(720deg); /* 3600 + 180 */ }
+    }
+    .flipping-heads {
+      animation: flip-heads 3s forwards;
+    }
+    .flipping-tails {
+      animation: flip-tails 3s forwards;
+    }
+    /* Mobil cihazlarda coin boyutunu küçült */
+    @media (max-width: 640px) {
+      .coin {
+        width: 120px;
+        height: 120px;
+      }
+      .coin-face {
+        font-size: 24px;
+      }
+    }
+
+    /* --- KART STİLLERİ --- */
+    .card-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); 
+      gap: 8px;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      padding-top: 150%; /* 2:3 en-boy oranı */
+      position: relative;
+      perspective: 1000px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      /* Z-index artık JS'de ters sırada atanacaktır. */
+    }
+    /* Tıklanan kartın üstte kalması için hover efekti */
+    .card:hover {
+      /* Z-index'i doğrudan 10'a yükseltmiyoruz, 
+         ancak JS'de atanan z-index'e rağmen transform ile yine de ön plana çıkacaktır. */
+      transform: scale(1.03); 
+    }
+
+    .card-inner {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.5s;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+    }
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      border-radius: 8px;
+      padding: 4px;
+      line-height: 1;
+      font-weight: 700;
+    }
+    .card-back {
+      background: linear-gradient(45deg, #1d4ed8, #3b82f6); /* Mavi gradient */
+      border: 3px solid #ccc;
+      transform: rotateY(0deg);
+      color: white;
+      font-size: 0.8rem;
+      display: flex; 
+      align-items: center;
+      justify-content: center;
+    }
+    .card-front {
+      background: var(--card-bg);
+      border: 1px solid #aaa;
+      transform: rotateY(180deg);
+      color: var(--card-color);
+      justify-content: space-between;
+      text-align: left;
+    }
+    .card-face .corner {
+      position: absolute;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+    .card-face .corner.top-left { top: 4px; left: 4px; }
+    .card-face .corner.bottom-right { bottom: 4px; right: 4px; transform: rotate(180deg); }
+
+    .card.revealed .card-inner {
+      transform: rotateY(180deg);
+    }
+    
+    /* Kart Renkleri */
+    .red-suit { color: #ef4444; }
+    .black-suit { color: #1f2937; }
+
+    /* Mobil cihazlarda daha sıkı kart ızgarası */
+    @media (max-width: 640px) {
+      .card-container {
+        grid-template-columns: repeat(4, 1fr); 
+        gap: 6px;
+      }
+    }
+    
+    /* --- ÇARK İŞARETÇİSİ DÜZELTME (Düzeltildi: İşaretçi artık üstte) --- */
+    .wheel-pointer {
+        position: absolute;
+        z-index: 10;
+        top: 0; /* Üste taşı */
+        left: 50%;
+        transform: translate(-50%, -30px); /* Kendi boyu kadar dışarı taşı */
+        width: 0; 
+        height: 0; 
+        border-left: 15px solid transparent; 
+        border-right: 15px solid transparent; 
+        border-top: 30px solid #f87171; /* Kırmızı ok, ucu aşağı bakacak */
+        filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+    }
   </style>
 </head>
-<body>
-  <div class="container">
-    <h1></h1>
-    <div class="note"></div>
+<body class="bg-[var(--background-color)] min-h-screen flex flex-col items-center justify-center p-4 text-white">
+  
+  <!-- Geri Butonu (Ana ekranda gizlenir) -->
+  <button id="backBtn" class="absolute top-4 left-4 p-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm font-semibold shadow-lg transition duration-150 hidden z-50" onclick="navigateTo('main')">
+    &larr; Ana Ekran
+  </button>
 
-    <div class="board" role="group" aria-label="Zarlar">
-      <div class="die face-1" id="die1" role="img" aria-label="Zar: 1" tabindex="0">
-        <div class="pips">
-          <div class="pip top-left"></div>
-          <div class="pip top-center"></div>
-          <div class="pip top-right"></div>
-          <div class="pip center-left"></div>
-          <div class="pip center"></div>
-          <div class="pip center-right"></div>
-          <div class="pip bottom-left"></div>
-          <div class="pip bottom-center"></div>
-          <div class="pip bottom-right"></div>
-        </div>
-      </div>
-
-      <div class="die face-1" id="die2" role="img" aria-label="Zar: 1" tabindex="0">
-        <div class="pips">
-          <div class="pip top-left"></div>
-          <div class="pip top-center"></div>
-          <div class="pip top-right"></div>
-          <div class="pip center-left"></div>
-          <div class="pip center"></div>
-          <div class="pip center-right"></div>
-          <div class="pip bottom-left"></div>
-          <div class="pip bottom-center"></div>
-          <div class="pip bottom-right"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="controls">
-      <button id="rollBtn" aria-pressed="false">At!</button>
-      <div id="result">Toplam: <strong id="sum">2</strong></div>
-    </div>
-    <small></small>
+  <div id="app" class="w-full max-w-4xl flex flex-col items-center justify-center">
+    <!-- İçerik burada JS tarafından render edilir -->
   </div>
 
   <script>
+    // Global Sabitler
+    const APP_TITLE = "Tarayıcı Oyunları Koleksiyonu";
+    const app = document.getElementById('app');
+    const backBtn = document.getElementById('backBtn');
+    let currentPage = 'main'; // 'main', 'dice', 'wheel', 'coin', 'card'
+    
+    // --- YARDIMCI FONKSİYONLAR ---
+    
+    /**
+     * Güvenli rastgele tam sayı üretir.
+     */
     function secureRandomInt(min, max){
       if (window.crypto && crypto.getRandomValues){
         const range = max - min + 1;
+        // Eğer max - min + 1 çok büyükse ve 32-bit integer'ı aşarsa, bu metod hatalı çalışır.
+        // Ancak bu uygulamada max 50-60 civarında olduğundan sorun olmaz.
         const maxUint32 = 0xFFFFFFFF;
         const bucket = Math.floor((maxUint32 + 1) / range) * range;
         const arr = new Uint32Array(1);
@@ -114,69 +295,554 @@
       }
     }
 
-    const dieEls = [document.getElementById('die1'), document.getElementById('die2')];
-    const rollBtn = document.getElementById('rollBtn');
-    const sumEl = document.getElementById('sum');
-    let rolling = false;
+    /**
+     * Dizi elemanlarını karıştırır (Fisher-Yates algoritması).
+     */
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        // secureRandomInt(0, i) doğru indeksi döndürür
+        const j = secureRandomInt(0, i); 
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+    
+    /**
+     * Görünümü değiştirir ve geri butonunu günceller.
+     */
+    function navigateTo(pageName) {
+      currentPage = pageName;
+      document.title = currentPage === 'main' ? APP_TITLE : currentPage.toUpperCase() + " Oyunu - " + APP_TITLE;
+      backBtn.classList.toggle('hidden', currentPage === 'main');
+      render();
+    }
+    
+    // --- GÖRÜNÜM OLUŞTURMA FONKSİYONLARI ---
+    
+    /**
+     * Ana Menü görünümünü oluşturur.
+     */
+    function renderMainScreen() {
+      app.innerHTML = `
+        <h1 class="text-4xl sm:text-5xl font-extrabold mb-12 text-[var(--primary-color)]">Oyun Seçimi</h1>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 w-full max-w-3xl">
+          ${createMenuButton('Zar', 'dice', 'Zar Oyunu', '🎲')}
+          ${createMenuButton('Çark', 'wheel', 'Çark Çevirme', '🎡')}
+          ${createMenuButton('Yazı-Tura', 'coin', 'Yazı-Tura', '🪙')}
+          ${createMenuButton('Kart', 'card', '52 Kart Destesi', '🃏')}
+        </div>
+      `;
+    }
+    
+    /**
+     * Menü butonu HTML'ini oluşturur.
+     */
+    function createMenuButton(text, page, description, icon) {
+      return `
+        <button onclick="navigateTo('${page}')" class="flex flex-col items-center justify-center p-6 bg-gray-800 hover:bg-gray-700 rounded-xl shadow-2xl transition duration-300 transform hover:scale-105">
+          <span class="text-5xl mb-2">${icon}</span>
+          <span class="text-xl font-bold">${text}</span>
+          <span class="text-xs text-gray-400 mt-1 hidden sm:block">${description}</span>
+        </button>
+      `;
+    }
+    
+    // ----------------------------------------------------------------------
+    // 1. ZAR OYUNU (DICE GAME)
+    // ----------------------------------------------------------------------
+
+    let diceEls = [];
+    let boardEl;
+    let diceCountSelectEl;
+
+    function renderDiceGame() {
+      app.innerHTML = `
+        <div class="flex flex-col items-center justify-center w-full max-w-lg p-6 bg-gray-800 rounded-xl shadow-2xl">
+          <h2 class="text-3xl font-bold mb-6 text-white">Zar Oyunu</h2>
+          <label for="diceCount" class="text-lg mb-2">Kaç Zar Atılsın?</label>
+          <select id="diceCount" class="p-2 text-black rounded-lg mb-6 w-32 focus:ring-2 focus:ring-orange-500">
+            <option value="1">1 Zar</option>
+            <option value="2" selected>2 Zar</option>
+            <option value="3">3 Zar</option>
+            <option value="4">4 Zar</option>
+          </select>
+          <div class="board flex flex-wrap gap-4 justify-center items-center my-4" id="diceBoard"></div>
+          <button id="rollBtn" class="w-full sm:w-auto bg-[var(--primary-color)] hover:bg-orange-600 text-white border-none p-4 rounded-xl font-extrabold cursor-pointer text-xl shadow-md transition duration-200">
+            Zarları At!
+          </button>
+        </div>
+      `;
+      
+      boardEl = document.getElementById('diceBoard');
+      diceCountSelectEl = document.getElementById('diceCount');
+      const rollBtn = document.getElementById('rollBtn');
+      
+      // Zar başlatma ve olay dinleyicileri
+      const initialCount = Number(diceCountSelectEl.value);
+      renderDice(initialCount);
+      
+      rollBtn.addEventListener('click', rollDice);
+      diceCountSelectEl.addEventListener('change', (e) => {
+        renderDice(Number(e.target.value));
+      });
+    }
+
+    function createDie(){
+      const die = document.createElement('div');
+      die.className = 'die face-1';
+      const pips = document.createElement('div');
+      pips.className = 'pips';
+      const positions = ['top-left','top-center','top-right','center-left','center','center-right','bottom-left','bottom-center','bottom-right'];
+      positions.forEach(pos=>{
+        const pip = document.createElement('div');
+        pip.className = 'pip ' + pos;
+        pips.appendChild(pip);
+      });
+      die.appendChild(pips);
+      return die;
+    }
+
+    function renderDice(count){
+      boardEl.innerHTML = '';
+      diceEls = [];
+      for(let i=0;i<count;i++){
+        const d = createDie();
+        boardEl.appendChild(d);
+        diceEls.push(d);
+        setFace(d, secureRandomInt(1,6));
+      }
+    }
 
     function setFace(el, n){
       el.classList.remove('face-1','face-2','face-3','face-4','face-5','face-6');
       el.classList.add('face-' + n);
-      el.setAttribute('aria-label', 'Zar: ' + n);
-      el.dataset.value = n;
     }
 
-    function updateSum(){
-      const a = Number(dieEls[0].dataset.value || 1);
-      const b = Number(dieEls[1].dataset.value || 1);
-      sumEl.textContent = (a + b).toString();
-    }
-
-    async function rollOnce(){
-      if (rolling) return;
-      rolling = true;
+    async function rollDice(){
+      // Zar animasyon süresi kısaltıldı (400ms + rastgele 0-300ms'den 150ms + rastgele 0-100ms'ye)
+      const dur = 150 + secureRandomInt(0, 100); 
+      const rollBtn = document.getElementById('rollBtn');
       rollBtn.disabled = true;
-      rollBtn.setAttribute('aria-pressed','true');
-
-      const dur = 200 + secureRandomInt(0,100);
+      rollBtn.textContent = 'Atılıyor...';
+      
       document.documentElement.style.setProperty('--dur', dur + 'ms');
 
-      dieEls.forEach((d)=>{ d.classList.add('rolling'); });
+      diceEls.forEach(d => d.classList.add('rolling'));
 
+      // Animasyonun bitmesini bekle
       await new Promise(r => setTimeout(r, dur));
 
-      dieEls.forEach((d)=>{
+      let total = 0;
+      diceEls.forEach(d => {
         const val = secureRandomInt(1,6);
         setFace(d, val);
-        d.style.transform = 'translateY(0)';
+        total += val;
         d.classList.remove('rolling');
       });
-
-      updateSum();
+      
+      rollBtn.textContent = `Toplam: ${total} | Tekrar At!`;
       rollBtn.disabled = false;
-      rollBtn.setAttribute('aria-pressed','false');
-      rolling = false;
     }
 
-    setFace(dieEls[0], secureRandomInt(1,6));
-    setFace(dieEls[1], secureRandomInt(1,6));
-    updateSum();
+    // ----------------------------------------------------------------------
+    // 2. ÇARK OYUNU (WHEEL GAME)
+    // ----------------------------------------------------------------------
+    let wheelCanvas, wheelCtx;
+    let segmentCount = 8;
+    let wheelRotation = 0;
+    let isSpinning = false;
+    let stopAngle = 0;
+    let winningIndex = 0; // Kazanan index'i tutmak için
+    const maxSpinTime = 5000; // 5 saniye
+    const segmentColors = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899', '#fca5a5', '#fdba74', '#fde047', '#86efac', '#67e8f9', '#93c5fd', '#c4b5fd', '#f472b6'];
+    
+    function renderWheelGame() {
+      app.innerHTML = `
+        <div class="flex flex-col items-center justify-center w-full max-w-lg p-6 bg-gray-800 rounded-xl shadow-2xl">
+          <h2 class="text-3xl font-bold mb-6 text-white">Çark Çevirme</h2>
+          <div class="flex flex-col sm:flex-row items-center mb-6 space-y-4 sm:space-y-0 sm:space-x-4">
+            <label for="segmentCountInput" class="text-lg">Bölüm Sayısı (4-50):</label>
+            <!-- Maksimum 50 olarak değiştirildi -->
+            <input type="number" id="segmentCountInput" value="${segmentCount}" min="4" max="50" class="p-2 text-black rounded-lg w-20 text-center focus:ring-2 focus:ring-orange-500">
+          </div>
+          <div class="relative w-full flex flex-col justify-center items-center">
+            <!-- Canvas -->
+            <canvas id="wheelCanvas" width="300" height="300" class="rounded-full shadow-2xl border-4 border-gray-900 bg-gray-900"></canvas>
+            <!-- İşaretçi (Ok) - CSS ile üste taşındı -->
+            <div class="wheel-pointer"></div>
+          </div>
+          <div id="wheelResult" class="mt-12 text-2xl font-semibold min-h-[30px]"></div>
+          <button id="spinBtn" class="mt-4 w-full sm:w-auto bg-[var(--primary-color)] hover:bg-orange-600 text-white border-none p-4 rounded-xl font-extrabold cursor-pointer text-xl shadow-md transition duration-200">
+            Çevir!
+          </button>
+        </div>
+      `;
+      
+      wheelCanvas = document.getElementById('wheelCanvas');
+      wheelCtx = wheelCanvas.getContext('2d');
+      const segmentCountInput = document.getElementById('segmentCountInput');
+      const spinBtn = document.getElementById('spinBtn');
+      
+      drawWheel();
+      
+      segmentCountInput.addEventListener('change', (e) => {
+        let newCount = parseInt(e.target.value);
+        if (newCount < 4) newCount = 4;
+        if (newCount > 50) newCount = 50; // Maksimum 50
+        segmentCount = newCount;
+        e.target.value = newCount;
+        drawWheel();
+      });
+      
+      spinBtn.addEventListener('click', spinWheel);
+    }
+    
+    function drawWheel() {
+      if (!wheelCtx) return;
+      const totalSegments = segmentCount;
+      const arc = (2 * Math.PI) / totalSegments; // Radyan cinsinden dilim açısı
+      const center = wheelCanvas.width / 2;
+      const radius = center;
+      
+      wheelCtx.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height);
+      
+      wheelCtx.save();
+      // Döndürme için merkezi canvas'ın merkezine taşı
+      wheelCtx.translate(center, center);
+      wheelCtx.rotate(wheelRotation * Math.PI / 180);
+      wheelCtx.translate(-center, -center);
+      
+      for (let i = 0; i < totalSegments; i++) {
+        const angle = i * arc;
+        
+        // 1. Dilimi Çiz
+        wheelCtx.beginPath();
+        wheelCtx.arc(center, center, radius, angle, angle + arc);
+        wheelCtx.lineTo(center, center);
+        wheelCtx.fillStyle = segmentColors[i % segmentColors.length];
+        wheelCtx.fill();
+        wheelCtx.closePath();
+        
+        // 2. Sayıyı Çiz (1'den segmentCount'a kadar)
+        wheelCtx.save();
+        wheelCtx.fillStyle = '#071025';
+        wheelCtx.font = 'bold 20px var(--wheel-font)';
+        wheelCtx.textAlign = 'center';
+        
+        const textAngle = angle + arc / 2;
+        const textRadius = radius * 0.75;
+        const x = center + textRadius * Math.cos(textAngle);
+        const y = center + textRadius * Math.sin(textAngle);
+        
+        // Yazıyı dilimle hizala
+        wheelCtx.translate(x, y);
+        // Yazıyı düzeltmek için: textAngle + 90 derece (saat yönünde) döndürme
+        // Canvas çizimi, 0 dereceyi sağdan (x ekseni) başlatır ve saat yönünün tersine artar. 
+        // Metni dilimin içine ortalamak için PI/2 eklenir.
+        wheelCtx.rotate(textAngle + Math.PI / 2); 
+        wheelCtx.fillText(i + 1, 0, 0);
+        wheelCtx.restore();
+      }
+      
+      wheelCtx.restore(); // Döndürme matrisini geri yükle
+      
+      // Merkez göbeği çiz
+      wheelCtx.beginPath();
+      wheelCtx.arc(center, center, 15, 0, 2 * Math.PI);
+      wheelCtx.fillStyle = '#1f2937';
+      wheelCtx.fill();
+    }
+    
+    function calculateStopAngle() {
+        const anglePerSegment = 360 / segmentCount;
+        
+        // Rastgele kazanan dilimi seç (1'den segmentCount'a kadar)
+        winningIndex = secureRandomInt(1, segmentCount); 
+        
+        // Kazanan dilimin başlangıç açısını (sağdan saat yönünün tersine) hesapla (0-360)
+        // Segment 1 (winningIndex=1) 0 dereceden başlar.
+        const targetSegmentStartAngle = (winningIndex - 1) * anglePerSegment;
+        
+        // Kazanan dilimin orta noktasının açısını hesapla
+        const targetSegmentCenterAngle = targetSegmentStartAngle + (anglePerSegment / 2);
 
-    rollBtn.addEventListener('click', rollOnce);
-    window.addEventListener('keydown', (e)=>{
-      if (e.code === 'Space' || e.code === 'Enter'){
-        const tag = (document.activeElement && document.activeElement.tagName) || '';
-        if (tag.toLowerCase() !== 'input' && tag.toLowerCase() !== 'textarea'){
-          e.preventDefault();
-          rollOnce();
+        // İŞARETÇİ ÜST TARAFTA (90 DERECE) DURUYOR. ARTIK KAZANAN SAYI BURADAN ALINACAK.
+        const pointerAngle = 90; // İşaretçi artık üst kısma bakıyor (90 derece)
+        
+        // Çarkı, kazanan dilimin orta noktası 90 derecelik işaretçiye bakana kadar döndür.
+        // İhtiyaç duyulan dönüş açısı: (İşaretçi açısı) - (Kazanan dilimin ortası)
+        let rotationNeeded = pointerAngle - targetSegmentCenterAngle;
+        
+        // Dönüş açısının pozitif olmasını ve 360 derece içinde kalmasını sağla (tek tur için)
+        rotationNeeded = (rotationNeeded % 360 + 360) % 360; 
+        
+        // Mevcut çark dönüşünü telafi et
+        rotationNeeded -= (wheelRotation % 360);
+        rotationNeeded = (rotationNeeded % 360 + 360) % 360; 
+        
+        // 10 tam tur ekleyerek heyecan kat (360 * 10)
+        rotationNeeded += 360 * 10; 
+        
+        stopAngle = rotationNeeded;
+    }
+
+    async function spinWheel() {
+        if (isSpinning) return;
+        isSpinning = true;
+        
+        document.getElementById('spinBtn').disabled = true;
+        document.getElementById('wheelResult').textContent = 'Dönüyor...';
+        
+        calculateStopAngle();
+        
+        const startRotation = wheelRotation;
+        // Başlangıç pozisyonundan itibaren toplam dönüş.
+        const finalRotation = startRotation + stopAngle; 
+        const startTime = Date.now();
+        
+        function animateSpin() {
+            const currentTime = Date.now();
+            const elapsed = currentTime - startTime;
+            const duration = maxSpinTime;
+            
+            // Kolaylaştırma fonksiyonu (sona doğru yavaşlar)
+            let progress = Math.min(1, elapsed / duration);
+            progress = 1 - Math.pow(1 - progress, 3); // Cubic out
+            
+            // Mevcut açıyı hesapla
+            let currentAngle = startRotation + (finalRotation - startRotation) * progress;
+            wheelRotation = currentAngle; // Total dönüşü tut
+            
+            drawWheel();
+            
+            if (progress < 1) {
+                requestAnimationFrame(animateSpin);
+            } else {
+                isSpinning = false;
+                document.getElementById('spinBtn').disabled = false;
+                // Sonuç animasyon bitince yazılıyor
+                document.getElementById('wheelResult').textContent = `Kazanan: ${winningIndex}`;
+            }
+        }
+        
+        animateSpin();
+    }
+
+
+    // ----------------------------------------------------------------------
+    // 3. YAZI-TURA OYUNU (COIN FLIP)
+    // ----------------------------------------------------------------------
+    
+    function renderCoinGame() {
+      app.innerHTML = `
+        <div class="flex flex-col items-center justify-center w-full max-w-lg p-6 bg-gray-800 rounded-xl shadow-2xl">
+          <h2 class="text-3xl font-bold mb-6 text-white">Yazı-Tura Oyunu</h2>
+          <div class="coin-flipper">
+            <div id="coin" class="coin">
+              <div class="coin-face heads">YAZI</div>
+              <div class="coin-face tails">TURA</div>
+            </div>
+          </div>
+          <div id="coinResult" class="mt-8 text-3xl font-bold min-h-[40px]">Karar Veriliyor...</div>
+          <button id="flipBtn" class="mt-6 w-full sm:w-auto bg-[var(--primary-color)] hover:bg-orange-600 text-white border-none p-4 rounded-xl font-extrabold cursor-pointer text-xl shadow-md transition duration-200">
+            Parayı At!
+          </button>
+        </div>
+      `;
+      
+      document.getElementById('flipBtn').addEventListener('click', flipCoin);
+    }
+    
+    function flipCoin() {
+      const coinEl = document.getElementById('coin');
+      const resultEl = document.getElementById('coinResult');
+      const flipBtn = document.getElementById('flipBtn');
+      
+      // Durumu sıfırla ve butonu devre dışı bırak
+      coinEl.classList.remove('flipping-heads', 'flipping-tails');
+      coinEl.style.transform = 'none'; // Animasyon sonrası dönüşü sıfırla
+      resultEl.textContent = 'Havada...';
+      flipBtn.disabled = true;
+      flipBtn.textContent = 'Atılıyor...';
+      
+      // Sonucu belirle: 1 = Yazı (Heads), 2 = Tura (Tails)
+      const result = secureRandomInt(1, 2);
+      const isHeads = result === 1;
+      
+      // Animasyonu başlat
+      coinEl.classList.add(isHeads ? 'flipping-heads' : 'flipping-tails');
+      
+      // Animasyonun bitmesini bekle (CSS'teki 3 saniyeye göre)
+      setTimeout(() => {
+        const finalResultText = isHeads ? "YAZI (Heads)!" : "TURA (Tails)!";
+        resultEl.textContent = `Sonuç: ${finalResultText}`;
+        flipBtn.disabled = false;
+        flipBtn.textContent = 'Tekrar At!';
+        
+        // Animasyon bitince, class'ı kaldır ve son dönüşü manuel olarak ayarla (flicker'ı önlemek için)
+        coinEl.classList.remove('flipping-heads', 'flipping-tails'); 
+        coinEl.style.transform = isHeads ? 'rotateY(0deg) rotateX(0deg)' : 'rotateY(180deg) rotateX(0deg)';
+
+      }, 3000); 
+    }
+    
+    // ----------------------------------------------------------------------
+    // 4. KART OYUNU (CARD DECK)
+    // ----------------------------------------------------------------------
+
+    const suits = [
+      { name: 'Kupa', symbol: '♥', color: 'red-suit' },
+      { name: 'Karo', symbol: '♦', color: 'red-suit' },
+      { name: 'Maça', symbol: '♠', color: 'black-suit' },
+      { name: 'Sinek', symbol: '♣', color: 'black-suit' }
+    ];
+    const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+    let deck = [];
+    let revealedCards = new Set();
+    
+    function createDeck() {
+      deck = [];
+      for (let s of suits) {
+        for (let r of ranks) {
+          deck.push({
+            // Kartları index'ten bağımsız tanımlıyoruz ki, karıştırma sonrası indeksleri bozulmasın
+            id: `${r}-${s.name}`, 
+            rank: r,
+            suit: s.symbol,
+            colorClass: s.color,
+            isRevealed: false
+          });
         }
       }
-    });
-    dieEls.forEach(d => d.addEventListener('keydown', (e)=>{ if (e.key === 'Enter' || e.key === ' ') rollOnce(); }));
-
-    if (!(window.crypto && crypto.getRandomValues)){
-      console.warn('Web Crypto API bulunamadı — Math.random kullanılıyor. Rastgelelik kalite farkı olabilir.');
+      shuffleArray(deck);
+      revealedCards.clear();
     }
+    
+    function renderCardGame() {
+      app.innerHTML = `
+        <div class="flex flex-col items-center justify-center w-full p-2 sm:p-6 bg-gray-800 rounded-xl shadow-2xl">
+          <h2 class="text-3xl font-bold mb-4 text-white">52'lik Kart Destesi</h2>
+          
+          <div id="cardDeckContainer" class="card-container">
+            <!-- Kartlar buraya render edilecek -->
+          </div>
+          
+          <!-- Yeniden Karıştır butonu alta alındı -->
+          <button id="shuffleBtn" class="mt-8 w-full sm:w-auto bg-[var(--primary-color)] hover:bg-orange-600 text-white border-none p-4 rounded-xl font-extrabold cursor-pointer text-xl shadow-md transition duration-200">
+            Yeniden Karıştır
+          </button>
+          
+          <p id="cardInstruction" class="text-gray-300 mt-4 text-center min-h-[20px]"></p>
+        </div>
+      `;
+      
+      createDeck(); // İlk deste oluşturma ve karıştırma
+      renderCards();
+      
+      document.getElementById('shuffleBtn').addEventListener('click', () => {
+        createDeck();
+        renderCards();
+        document.getElementById('cardInstruction').textContent = 'Deste yeniden karıştırıldı.';
+      });
+    }
+    
+    function renderCards() {
+      const container = document.getElementById('cardDeckContainer');
+      container.innerHTML = '';
+      const totalCards = deck.length; // Toplam 52 kart
+      
+      deck.forEach((card, index) => {
+        const cardEl = document.createElement('div');
+        cardEl.className = 'card';
+        cardEl.dataset.index = index;
+        
+        // DÜZELTME: Kartların yığılma sırasını (stacking order) düzeltmek için
+        // z-index'i tersine ayarlıyoruz. Böylece üstteki kartlar (küçük indeksli, yani üst sıra)
+        // alttaki kartların (büyük indeksli, yani alt sıra) üzerine gelir.
+        cardEl.style.zIndex = totalCards - index; 
+        
+        // Olay dinleyiciyi DOM elementine atamak, kartın doğru indekse bağlı kalmasını sağlar.
+        cardEl.onclick = (event) => revealCard(event, index); 
+        
+        const isRevealed = revealedCards.has(index);
+        
+        cardEl.innerHTML = `
+          <div class="card-inner ${isRevealed ? 'revealed' : ''}">
+            <!-- Kartın Arkası - Sadece emoji kaldı -->
+            <div class="card-face card-back">
+              <span class="text-5xl">🃏</span>
+            </div>
+            <!-- Kartın Önü -->
+            <div class="card-face card-front ${card.colorClass}">
+              <div class="corner top-left">${card.rank}<br>${card.suit}</div>
+              <div class="text-4xl sm:text-5xl">${card.suit}</div>
+              <div class="corner bottom-right">${card.rank}<br>${card.suit}</div>
+            </div>
+          </div>
+        `;
+        
+        container.appendChild(cardEl);
+      });
+    }
+    
+    function revealCard(event, index) {
+      // Tıklanan kartın index'i doğru şekilde alınıyor
+      if (revealedCards.has(index)) return;
+      
+      revealedCards.add(index);
+      
+      // Doğrudan tıklanan DOM elementini kullanıyoruz.
+      const cardEl = event.currentTarget; 
+      
+      if (cardEl) {
+        // z-index'i geçici olarak 100'e yükseltiyoruz ki, açılış animasyonu her zaman en üstte olsun.
+        // originalZIndex artık atanan değeri (52'den 1'e kadar) tutacaktır.
+        const originalZIndex = cardEl.style.zIndex; 
+        cardEl.style.zIndex = 100; 
+        cardEl.classList.add('revealed');
+        
+        // Animasyon bittikten sonra z-index'i eski değerine döndür.
+        setTimeout(() => {
+          cardEl.style.zIndex = originalZIndex; 
+        }, 500); 
+        
+        const card = deck[index];
+        document.getElementById('cardInstruction').textContent = `Açılan Kart: ${card.rank}${card.suit} (${suits.find(s => s.symbol === card.suit).name})`;
+      }
+    }
+
+
+    // ----------------------------------------------------------------------
+    // GLOBAL RENDER DÖNGÜSÜ
+    // ----------------------------------------------------------------------
+    
+    /**
+     * Sayfa durumuna göre uygun görünümü render eder.
+     */
+    function render() {
+      switch (currentPage) {
+        case 'dice':
+          renderDiceGame();
+          break;
+        case 'wheel':
+          renderWheelGame();
+          break;
+        case 'coin':
+          renderCoinGame();
+          break;
+        case 'card':
+          renderCardGame();
+          break;
+        case 'main':
+        default:
+          renderMainScreen();
+          break;
+      }
+    }
+    
+    // İlk yükleme
+    window.onload = function() {
+      render();
+    };
   </script>
 </body>
 </html>
