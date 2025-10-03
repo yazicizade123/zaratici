@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title></title>
+  <style>
+    :root{
+      --bg:#071025; --card:#0b1220; --accent:#f97316; --muted:rgba(255,255,255,0.65);
+    }
+    *{box-sizing:border-box}
+    body{min-height:100vh;display:flex;align-items:center;justify-content:center;margin:0;font-family:Inter,Segoe UI,Arial;background:linear-gradient(135deg,#071025 0%,#0b2540 100%);color:#eef2ff}
+    .container{width:min(840px,96vw);padding:26px;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));box-shadow:0 12px 40px rgba(2,6,23,0.6);text-align:center}
+    h1{margin:0;font-size:20px}
+    .note{color:var(--muted);font-size:13px;margin-top:6px}
+
+    .board{display:flex;gap:22px;align-items:center;justify-content:center;margin:20px 0}
+    .die{width:150px;height:150px;border-radius:14px;background:linear-gradient(180deg,#ffffff 0%,#e9eef6 100%);box-shadow:0 10px 22px rgba(2,6,23,0.45), inset 0 -6px 14px rgba(0,0,0,0.06);display:grid;place-items:center;position:relative;transition:transform 380ms cubic-bezier(.2,.9,.3,1);}
+    @media (max-width:480px){ .die{width:110px;height:110px} }
+
+    .pips{width:80%;height:80%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:6px}
+    .pip{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+    .pip::before{content:"";display:block;width:22px;height:22px;border-radius:50%;background:#071025;box-shadow:0 1px 0 rgba(255,255,255,0.06) inset;opacity:0;transform:scale(.6);transition:all 180ms ease}
+
+    /* Face mappings */
+    .die.face-1 .pip.center::before{opacity:1;transform:scale(1)}
+
+    .die.face-2 .pip.top-left::before,.die.face-2 .pip.bottom-right::before{opacity:1;transform:scale(1)}
+
+    .die.face-3 .pip.top-left::before,.die.face-3 .pip.center::before,.die.face-3 .pip.bottom-right::before{opacity:1;transform:scale(1)}
+
+    .die.face-4 .pip.top-left::before,.die.face-4 .pip.top-right::before,.die.face-4 .pip.bottom-left::before,.die.face-4 .pip.bottom-right::before{opacity:1;transform:scale(1)}
+
+    .die.face-5 .pip.top-left::before,.die.face-5 .pip.top-right::before,.die.face-5 .pip.center::before,.die.face-5 .pip.bottom-left::before,.die.face-5 .pip.bottom-right::before{opacity:1;transform:scale(1)}
+
+    .die.face-6 .pip.top-left::before,.die.face-6 .pip.center-left::before,.die.face-6 .pip.bottom-left::before,.die.face-6 .pip.top-right::before,.die.face-6 .pip.center-right::before,.die.face-6 .pip.bottom-right::before{opacity:1;transform:scale(1)}
+
+    /* Rolling animation */
+    @keyframes roll {
+      0%{transform:translateY(0) rotate(0)}
+      25%{transform:translateY(-8px) rotate(90deg)}
+      50%{transform:translateY(0) rotate(180deg)}
+      75%{transform:translateY(-6px) rotate(270deg)}
+      100%{transform:translateY(0) rotate(360deg)}
+    }
+    .rolling{animation:roll var(--dur,400ms) cubic-bezier(.2,.8,.2,1);box-shadow:0 22px 48px rgba(2,6,23,0.55)}
+
+    /* Controls */
+    .controls{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;margin-top:6px}
+    button#rollBtn{background:linear-gradient(180deg,var(--accent),#ef6b00);color:white;border:none;padding:20px;border-radius:10px;font-weight:600;cursor:pointer;box-shadow:0 8px 20px rgba(249,115,22,0.18);font-size:24px;width:calc(150px*2 + 22px);}
+    @media (max-width:480px){button#rollBtn{width:calc(110px*2 + 22px);font-size:20px;padding:16px}}
+    button#rollBtn:disabled{opacity:0.6;cursor:default}
+    #result{color:var(--muted);font-size:15px}
+    small{display:block;margin-top:10px;color:var(--muted)}
+
+    .die:focus{outline:3px solid rgba(249,115,22,0.12);transform:translateY(-4px)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1></h1>
+    <div class="note"></div>
+
+    <div class="board" role="group" aria-label="Zarlar">
+      <div class="die face-1" id="die1" role="img" aria-label="Zar: 1" tabindex="0">
+        <div class="pips">
+          <div class="pip top-left"></div>
+          <div class="pip top-center"></div>
+          <div class="pip top-right"></div>
+          <div class="pip center-left"></div>
+          <div class="pip center"></div>
+          <div class="pip center-right"></div>
+          <div class="pip bottom-left"></div>
+          <div class="pip bottom-center"></div>
+          <div class="pip bottom-right"></div>
+        </div>
+      </div>
+
+      <div class="die face-1" id="die2" role="img" aria-label="Zar: 1" tabindex="0">
+        <div class="pips">
+          <div class="pip top-left"></div>
+          <div class="pip top-center"></div>
+          <div class="pip top-right"></div>
+          <div class="pip center-left"></div>
+          <div class="pip center"></div>
+          <div class="pip center-right"></div>
+          <div class="pip bottom-left"></div>
+          <div class="pip bottom-center"></div>
+          <div class="pip bottom-right"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="rollBtn" aria-pressed="false">At!</button>
+      <div id="result">Toplam: <strong id="sum">2</strong></div>
+    </div>
+    <small></small>
+  </div>
+
+  <script>
+    function secureRandomInt(min, max){
+      if (window.crypto && crypto.getRandomValues){
+        const range = max - min + 1;
+        const maxUint32 = 0xFFFFFFFF;
+        const bucket = Math.floor((maxUint32 + 1) / range) * range;
+        const arr = new Uint32Array(1);
+        while (true){
+          crypto.getRandomValues(arr);
+          if (arr[0] < bucket) return min + (arr[0] % range);
+        }
+      } else {
+        return min + Math.floor(Math.random() * (max - min + 1));
+      }
+    }
+
+    const dieEls = [document.getElementById('die1'), document.getElementById('die2')];
+    const rollBtn = document.getElementById('rollBtn');
+    const sumEl = document.getElementById('sum');
+    let rolling = false;
+
+    function setFace(el, n){
+      el.classList.remove('face-1','face-2','face-3','face-4','face-5','face-6');
+      el.classList.add('face-' + n);
+      el.setAttribute('aria-label', 'Zar: ' + n);
+      el.dataset.value = n;
+    }
+
+    function updateSum(){
+      const a = Number(dieEls[0].dataset.value || 1);
+      const b = Number(dieEls[1].dataset.value || 1);
+      sumEl.textContent = (a + b).toString();
+    }
+
+    async function rollOnce(){
+      if (rolling) return;
+      rolling = true;
+      rollBtn.disabled = true;
+      rollBtn.setAttribute('aria-pressed','true');
+
+      const dur = 200 + secureRandomInt(0,100);
+      document.documentElement.style.setProperty('--dur', dur + 'ms');
+
+      dieEls.forEach((d)=>{ d.classList.add('rolling'); });
+
+      await new Promise(r => setTimeout(r, dur));
+
+      dieEls.forEach((d)=>{
+        const val = secureRandomInt(1,6);
+        setFace(d, val);
+        d.style.transform = 'translateY(0)';
+        d.classList.remove('rolling');
+      });
+
+      updateSum();
+      rollBtn.disabled = false;
+      rollBtn.setAttribute('aria-pressed','false');
+      rolling = false;
+    }
+
+    setFace(dieEls[0], secureRandomInt(1,6));
+    setFace(dieEls[1], secureRandomInt(1,6));
+    updateSum();
+
+    rollBtn.addEventListener('click', rollOnce);
+    window.addEventListener('keydown', (e)=>{
+      if (e.code === 'Space' || e.code === 'Enter'){
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        if (tag.toLowerCase() !== 'input' && tag.toLowerCase() !== 'textarea'){
+          e.preventDefault();
+          rollOnce();
+        }
+      }
+    });
+    dieEls.forEach(d => d.addEventListener('keydown', (e)=>{ if (e.key === 'Enter' || e.key === ' ') rollOnce(); }));
+
+    if (!(window.crypto && crypto.getRandomValues)){
+      console.warn('Web Crypto API bulunamadı — Math.random kullanılıyor. Rastgelelik kalite farkı olabilir.');
+    }
+  </script>
+</body>
+</html>
